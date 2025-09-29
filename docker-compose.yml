@@ -1,0 +1,34 @@
+version: "2.4"
+services:
+  app:
+    build: ./app
+    links:
+      - db
+    ports:
+      - "5000:5000"
+  db:
+    image: mysql:5.7
+    platform: linux/x86_64
+    ports:
+      - "32000:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+    volumes:
+      - ./db:/docker-entrypoint-initdb.d/:ro
+  web:
+    build:
+      context: web
+      target: development
+    ports:
+      - 3000:3000
+    volumes:
+      - ./web/src:/code/src
+      - ./web/public:/code/public
+      - /code/node_modules
+    networks:
+      - public
+    depends_on:
+      - app
+networks:
+  public:
+  private:
